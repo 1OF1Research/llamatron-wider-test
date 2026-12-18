@@ -2,7 +2,7 @@
 
 - Written: 2026-11-18, before a single token of this test was generated.
 - Why: the owner tapped YES (main chat, 2026-11-18 08:10 CST) to a wider Llamatron test set, run as its own measured piece with the same discipline as the first eight. The first eight prompts (../2026-11-17-paired-test/) all tied — 4 answered correctly by both models, 4 by neither, 0 split — at a 512-token window in plain completion mode. The thinking-fix work (../2026-11-18-thinking-fix/) then built a demo setting that fences thinking so a final answer can land inside the same 512 tokens. This set exercises that fixed demo setting on 32 prompts: the original 8 as the bridge, plus 24 fresh ones.
-- Machine: homebox `gqxamm` (hostname asserted by SSH read before the runs), GTX 1650 Max-Q 4 GB, 16 GB RAM.
+- Machine: a house machine (hostname asserted by SSH read before the runs), GTX 1650 Max-Q 4 GB, 16 GB RAM.
 
 ## Freshness honesty — read this first
 
@@ -10,13 +10,13 @@ The 24 fresh prompts (L1–L3, M1–M3, T1–T3, C1–C3, F1–F3, S1–S3, E1�
 
 ## The two models (identical to the paired test and the thinking-fix)
 
-- **Llamatron** — `/home/agent/hf-weekend/llamatron-keep/nemotron-split3b-imatrix.gguf`, 18,725,978,368 bytes, SHA-256 `99d564ee23b82f3fc1cc15bb3a450f5c5694df2f3e39814dfb999835dcd4b8b4`.
-- **Plain copy** — `/home/agent/paired-test-20261117/dl/nvidia_Nemotron-3-Nano-30B-A3B-Q3_K_M.gguf` (bartowski quant of the same stock model, NVIDIA Nemotron-3-Nano-30B-A3B), 18,987,122,912 bytes, SHA-256 `1b282e9ddf8622bf318dd9fadcc76cea1bac8815fbbef5bd76581336ba3f27b0`. Same declared substitution as the paired test: the card's own plain-copy file no longer exists on the box, so a fresh standard plain 3-bit quant stands in.
+- **Llamatron** — `nemotron-split3b-imatrix.gguf` (local workspace copy), 18,725,978,368 bytes, SHA-256 `99d564ee23b82f3fc1cc15bb3a450f5c5694df2f3e39814dfb999835dcd4b8b4`.
+- **Plain copy** — `nvidia_Nemotron-3-Nano-30B-A3B-Q3_K_M.gguf` (local workspace copy) (bartowski quant of the same stock model, NVIDIA Nemotron-3-Nano-30B-A3B), 18,987,122,912 bytes, SHA-256 `1b282e9ddf8622bf318dd9fadcc76cea1bac8815fbbef5bd76581336ba3f27b0`. Same declared substitution as the paired test: the card's own plain-copy file no longer exists on the box, so a fresh standard plain 3-bit quant stands in.
 
 ## The setting — the fixed demo setting, gated on the thinking-fix result
 
 - **Gate:** no generation under this commitment begins until `../2026-11-18-thinking-fix/` holds its finished results (`results-demo.md`) declaring the demo default, and no other llama-cli job is active on the box.
-- **Setting used:** the demo default the thinking-fix results declare. Expected, per its commitment (`commitment-demo.md`, SHA-256 in its folder): binary `/home/agent/llama-v1/build/bin/llama-cli` (version 1.0.0-dev, build 1, commit b1b770d), command shape `llama-cli -m <model> -ngl 10 --cpu-moe -c 2048 -n 512 --temp 0 --seed 1234 -st -f <prompt file> --reasoning-budget 256`, stdin closed, 1500-second timeout per run. `-st -f` delivers the prompt as a single-turn user message through the model's own chat template; the reasoning-budget sampler fences thinking at 256 tokens and forces the end-of-thinking sequence there, so the answer gets the rest of the same 512-token window. Reasoning + inserted closing tokens + answer all count against the 512.
+- **Setting used:** the demo default the thinking-fix results declare. Expected, per its commitment (`commitment-demo.md`, SHA-256 in its folder): binary `llama-cli` (local build) (version 1.0.0-dev, build 1, commit b1b770d), command shape `llama-cli -m <model> -ngl 10 --cpu-moe -c 2048 -n 512 --temp 0 --seed 1234 -st -f <prompt file> --reasoning-budget 256`, stdin closed, 1500-second timeout per run. `-st -f` delivers the prompt as a single-turn user message through the model's own chat template; the reasoning-budget sampler fences thinking at 256 tokens and forces the end-of-thinking sequence there, so the answer gets the rest of the same 512-token window. Reasoning + inserted closing tokens + answer all count against the 512.
 - If the thinking-fix results declare a different demo default, that declared command replaces the shape above, identically for both models, and the substitution is recorded at the top of results.md. If the thinking-fix declares failure with no working demo setting, this test does not run and that is the report.
 
 ## Run rules
